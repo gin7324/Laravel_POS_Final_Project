@@ -94,6 +94,17 @@ class PosWorkflowTest extends TestCase
         ])->assertRedirect('/staff');
         $newStaff = User::where('username', 'new-cashier')->firstOrFail();
         $this->assertTrue(Hash::check('secure-password', $newStaff->password));
+
+        $this->put("/staff/{$newStaff->id}", [
+            'username' => 'new-cashier',
+            'full_name' => 'Jordan Lane Updated',
+            'password' => '',
+            'password_confirmation' => '',
+        ])->assertRedirect('/staff')->assertSessionHas('success');
+
+        $newStaff->refresh();
+        $this->assertSame('Jordan Lane Updated', $newStaff->full_name);
+        $this->assertTrue(Hash::check('secure-password', $newStaff->password));
     }
 
     public function test_checkout_records_sale_and_decrements_inventory(): void

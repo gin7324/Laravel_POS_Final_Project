@@ -83,7 +83,7 @@ class StaffController extends Controller
     {
         $isNew = $staff === null;
 
-        return $request->validate([
+        $data = $request->validate([
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($staff?->id)],
             'full_name' => ['required', 'string', 'max:100'],
             'password' => [$isNew ? 'required' : 'nullable', 'string', 'min:8', 'confirmed'],
@@ -91,5 +91,11 @@ class StaffController extends Controller
         ], [
             'password.confirmed' => 'The password confirmation does not match.',
         ]);
+
+        if (! $isNew && blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        return $data;
     }
 }
