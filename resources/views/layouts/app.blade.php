@@ -15,15 +15,15 @@
             <span><strong>AetherWorkz</strong><small>CHROME POS</small></span>
         </a>
         <div class="nav-caption">WORKSPACE</div>
-        <nav class="navigation">
-            <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span>◫</span> Overview</a>
-            <a class="{{ request()->routeIs('sales.create') ? 'active' : '' }}" href="{{ route('sales.create') }}"><span>＋</span> Record sale</a>
-            <a class="{{ request()->routeIs('sales.history') ? 'active' : '' }}" href="{{ route('sales.history') }}"><span>↗</span> Sales history</a>
+        <nav class="navigation" aria-label="Main navigation">
+            <a @class(['active' => request()->routeIs('dashboard')]) @if(request()->routeIs('dashboard')) aria-current="page" @endif href="{{ route('dashboard') }}"><span>◫</span> Overview</a>
+            <a @class(['active' => request()->routeIs('sales.create')]) @if(request()->routeIs('sales.create')) aria-current="page" @endif href="{{ route('sales.create') }}"><span>＋</span> Record sale</a>
+            <a @class(['active' => request()->routeIs('sales.history')]) @if(request()->routeIs('sales.history')) aria-current="page" @endif href="{{ route('sales.history') }}"><span>↗</span> Sales history</a>
             <div class="nav-caption">CATALOGUE</div>
-            <a class="{{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}"><span>▤</span> Products</a>
-            <a class="{{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}"><span>◎</span> Customers</a>
+            <a @class(['active' => request()->routeIs('products.*')]) @if(request()->routeIs('products.*')) aria-current="page" @endif href="{{ route('products.index') }}"><span>▤</span> Products</a>
+            <a @class(['active' => request()->routeIs('customers.*')]) @if(request()->routeIs('customers.*')) aria-current="page" @endif href="{{ route('customers.index') }}"><span>◎</span> Customers</a>
             <div class="nav-caption">PEOPLE</div>
-            <a class="{{ request()->routeIs('staff.*') ? 'active' : '' }}" href="{{ route('staff.index') }}"><span>♙</span> Staff accounts</a>
+            <a @class(['active' => request()->routeIs('users.*')]) @if(request()->routeIs('users.*')) aria-current="page" @endif href="{{ route('users.index') }}"><span>♙</span> User accounts</a>
         </nav>
         <div class="sidebar-bottom">
             <div class="secure-note"><span class="secure-dot"></span><span>Secure workspace<small>Inventory in sync</small></span></div>

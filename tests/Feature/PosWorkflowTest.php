@@ -18,7 +18,9 @@ class PosWorkflowTest extends TestCase
     {
         $this->get('/products')->assertRedirect('/login');
         $this->get('/customers')->assertRedirect('/login');
-        $this->get('/staff')->assertRedirect('/login');
+        $this->get('/users')->assertRedirect('/login');
+        $this->get('/users/create')->assertRedirect('/login');
+        $this->get('/customers/999')->assertRedirect('/login');
         $this->get('/sales/record')->assertRedirect('/login');
         $this->get('/sales/history')->assertRedirect('/login');
     }
@@ -41,6 +43,10 @@ class PosWorkflowTest extends TestCase
     public function test_authenticated_staff_can_render_all_management_screens(): void
     {
         $staff = User::factory()->create();
+        $customer = Customer::create([
+            'full_name' => 'Protected Customer',
+            'email' => 'protected@example.com',
+        ]);
 
         $this->actingAs($staff)
             ->get('/dashboard')->assertOk();
@@ -48,8 +54,10 @@ class PosWorkflowTest extends TestCase
         $this->get('/products/create')->assertOk();
         $this->get('/customers')->assertOk();
         $this->get('/customers/create')->assertOk();
-        $this->get('/staff')->assertOk();
-        $this->get('/staff/create')->assertOk();
+        $this->get('/users')->assertOk();
+        $this->get('/users/create')->assertOk();
+        $this->get("/users/{$staff->id}")->assertOk();
+        $this->get("/customers/{$customer->id}")->assertOk();
         $this->get('/sales/record')->assertOk();
         $this->get('/sales/history')->assertOk();
     }
@@ -86,21 +94,21 @@ class PosWorkflowTest extends TestCase
         ])->assertRedirect('/customers');
         $this->delete("/customers/{$customer->id}")->assertRedirect('/customers');
 
-        $this->post('/staff', [
+        $this->post('/users', [
             'username' => 'new-cashier',
             'full_name' => 'Jordan Lane',
             'password' => 'secure-password',
             'password_confirmation' => 'secure-password',
-        ])->assertRedirect('/staff');
+        ])->assertRedirect('/users');
         $newStaff = User::where('username', 'new-cashier')->firstOrFail();
         $this->assertTrue(Hash::check('secure-password', $newStaff->password));
 
-        $this->put("/staff/{$newStaff->id}", [
+        $this->put("/users/{$newStaff->id}", [
             'username' => 'new-cashier',
             'full_name' => 'Jordan Lane Updated',
             'password' => '',
             'password_confirmation' => '',
-        ])->assertRedirect('/staff')->assertSessionHas('success');
+        ])->assertRedirect('/users')->assertSessionHas('success');
 
         $newStaff->refresh();
         $this->assertSame('Jordan Lane Updated', $newStaff->full_name);

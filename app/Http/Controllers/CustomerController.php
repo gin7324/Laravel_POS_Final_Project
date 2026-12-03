@@ -19,6 +19,11 @@ class CustomerController extends Controller
         return view('customers.create', ['customer' => new Customer()]);
     }
 
+    public function show(Customer $customer): View
+    {
+        return view('customers.show', ['customer' => $customer->loadCount('sales')]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         Customer::create($this->validated($request));
